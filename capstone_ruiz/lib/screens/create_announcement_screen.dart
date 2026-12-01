@@ -1,8 +1,14 @@
  
 import 'package:flutter/material.dart';
+import '../models/announcement.dart';
  
 class CreateAnnouncementScreen extends StatefulWidget {
-  const CreateAnnouncementScreen({super.key});
+  final Announcement? announcement;
+ 
+  const CreateAnnouncementScreen({
+    super.key,
+    this.announcement,
+  });
  
   @override
   State<CreateAnnouncementScreen> createState() =>
@@ -15,6 +21,18 @@ class _CreateAnnouncementScreenState
  
   final _titleController = TextEditingController();
   final _contentController = TextEditingController();
+ 
+  bool get isEditing => widget.announcement != null;
+ 
+  @override
+  void initState() {
+    super.initState();
+ 
+    if (isEditing) {
+      _titleController.text = widget.announcement!.title;
+      _contentController.text = widget.announcement!.content;
+    }
+  }
  
   @override
   void dispose() {
@@ -48,7 +66,9 @@ class _CreateAnnouncementScreenState
       final announcement = {
         'title': _titleController.text.trim(),
         'content': _contentController.text.trim(),
-        'date': formattedDate,
+        'date': isEditing
+            ? widget.announcement!.date
+            : formattedDate,
       };
  
       Navigator.pop(context, announcement);
@@ -59,7 +79,9 @@ class _CreateAnnouncementScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Create Announcement'),
+        title: Text(
+          isEditing ? 'Edit Announcement' : 'Create Announcement',
+        ),
         backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
       ),
@@ -70,20 +92,21 @@ class _CreateAnnouncementScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'New Announcement',
-                style: TextStyle(
+              Text(
+                isEditing ? 'Edit Announcement' : 'New Announcement',
+                style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Fill in the details below to create a campus announcement.',
-                style: TextStyle(color: Colors.grey),
+              Text(
+                isEditing
+                    ? 'Update the announcement details below.'
+                    : 'Fill in the details below to create a campus announcement.',
+                style: const TextStyle(color: Colors.grey),
               ),
               const SizedBox(height: 24),
- 
               const Text(
                 'Announcement Title',
                 style: TextStyle(fontWeight: FontWeight.w600),
@@ -97,14 +120,12 @@ class _CreateAnnouncementScreenState
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Please enter announcement title';
+                    return 'Please enter an announcement title';
                   }
                   return null;
                 },
               ),
- 
               const SizedBox(height: 20),
- 
               const Text(
                 'Announcement Content',
                 style: TextStyle(fontWeight: FontWeight.w600),
@@ -125,15 +146,17 @@ class _CreateAnnouncementScreenState
                   return null;
                 },
               ),
- 
               const SizedBox(height: 28),
- 
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   onPressed: _publishAnnouncement,
-                  icon: const Icon(Icons.send),
-                  label: const Text('Publish Announcement'),
+                  icon: Icon(
+                    isEditing ? Icons.save : Icons.send,
+                  ),
+                  label: Text(
+                    isEditing ? 'Save Changes' : 'Publish Announcement',
+                  ),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     backgroundColor:

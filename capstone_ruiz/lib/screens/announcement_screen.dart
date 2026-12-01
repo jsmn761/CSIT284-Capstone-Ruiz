@@ -5,7 +5,6 @@ import 'announcement_detail_screen.dart';
 import 'create_announcement_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
  
- 
 class AnnouncementScreen extends StatefulWidget {
   const AnnouncementScreen({super.key});
  
@@ -47,18 +46,64 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
     }
   }
  
-  void _openAnnouncementDetails(Announcement announcement) {
-    Navigator.push(
+  Future<void> _openEditAnnouncement(
+    Announcement announcement,
+  ) async {
+    final result = await Navigator.push<Map<String, String>>(
       context,
       MaterialPageRoute(
         builder: (context) {
-          return AnnouncementDetailScreen(
+          return CreateAnnouncementScreen(
             announcement: announcement,
           );
         },
       ),
     );
+ 
+    if (result != null && announcement.id != null) {
+      try {
+        await announcementsRef.doc(announcement.id).update({
+          'title': result['title'],
+          'content': result['content'],
+          'date': result['date'],
+        });
+ 
+        if (!mounted) return;
+ 
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Announcement updated successfully!'),
+          ),
+        );
+      } catch (error) {
+        if (!mounted) return;
+ 
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to update announcement: $error'),
+          ),
+        );
+      }
+    }
   }
+ 
+  void _openAnnouncementDetails(Announcement announcement) {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) {
+        return AnnouncementDetailScreen(
+          announcement: announcement,
+          onEdit: () {
+            Navigator.pop(context);
+            _openEditAnnouncement(announcement);
+          },
+        );
+      },
+    ),
+  );
+}
+ 
  
   @override
   Widget build(BuildContext context) {
@@ -73,7 +118,9 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return const Center(
-              child: Text('Something went wrong while loading announcements.'),
+              child: Text(
+                'Something went wrong while loading announcements.',
+              ),
             );
           }
  
@@ -95,6 +142,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
             final data = document.data();
  
             return Announcement(
+              id: document.id,
               title: data['title'] ?? '',
               date: data['date'] ?? '',
               content: data['content'] ?? '',
@@ -124,7 +172,6 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                 ),
               ),
               const SizedBox(height: 12),
- 
               ...announcements.map((announcement) {
                 return AnnouncementCard(
                   announcement: announcement,

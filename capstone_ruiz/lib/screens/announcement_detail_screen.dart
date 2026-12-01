@@ -4,10 +4,12 @@ import '../models/announcement.dart';
  
 class AnnouncementDetailScreen extends StatelessWidget {
   final Announcement announcement;
+  final VoidCallback onEdit;
  
   const AnnouncementDetailScreen({
     super.key,
     required this.announcement,
+    required this.onEdit,
   });
  
   @override
@@ -54,6 +56,21 @@ class AnnouncementDetailScreen extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 16,
                 height: 1.6,
+              ),
+            ),
+            const Spacer(),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: onEdit,
+                icon: const Icon(Icons.edit),
+                label: const Text('Edit Announcement'),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  backgroundColor:
+                      Theme.of(context).colorScheme.primary,
+                  foregroundColor: Colors.white,
+                ),
               ),
             ),
           ],
