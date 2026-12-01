@@ -5,7 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
  
 import 'firebase_options.dart';
-import 'screens/announcement_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'services/notification_service.dart';
  
 @pragma('vm:entry-point')
@@ -25,15 +25,13 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-  await NotificationService.initialize();
-}
  
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
     FirebaseMessaging.onBackgroundMessage(
       _firebaseMessagingBackgroundHandler,
     );
+ 
+    await NotificationService.initialize();
  
     final messaging = FirebaseMessaging.instance;
  
@@ -51,14 +49,14 @@ Future<void> main() async {
     debugPrint('FCM Token: $token');
  
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-    if (message.notification != null) {
-    NotificationService.showNotification(
-      title: message.notification!.title ?? 'Campus Bulletin',
-      body: message.notification!.body ?? 'A new announcement is available.',
-     );
-     }
-     });
- 
+      if (message.notification != null) {
+        NotificationService.showNotification(
+          title: message.notification!.title ?? 'Campus Bulletin',
+          body: message.notification!.body ??
+              'A new announcement is available.',
+        );
+      }
+    });
  
     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
       debugPrint('FCM Token refreshed: $newToken');
@@ -82,7 +80,8 @@ class CampusBulletinApp extends StatelessWidget {
           seedColor: const Color(0xFF800000),
         ),
       ),
-      home: const AnnouncementScreen(),
+      home: const WelcomeScreen(),
     );
   }
 }
+ 
