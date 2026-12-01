@@ -5,11 +5,13 @@ import '../models/announcement.dart';
 class AnnouncementDetailScreen extends StatelessWidget {
   final Announcement announcement;
   final VoidCallback onEdit;
+  final VoidCallback onDelete;
  
   const AnnouncementDetailScreen({
     super.key,
     required this.announcement,
     required this.onEdit,
+    required this.onDelete,
   });
  
   @override
@@ -70,6 +72,20 @@ class AnnouncementDetailScreen extends StatelessWidget {
                   backgroundColor:
                       Theme.of(context).colorScheme.primary,
                   foregroundColor: Colors.white,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: onDelete,
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Delete Announcement'),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  foregroundColor: Colors.red,
+                  side: const BorderSide(color: Colors.red),
                 ),
               ),
             ),

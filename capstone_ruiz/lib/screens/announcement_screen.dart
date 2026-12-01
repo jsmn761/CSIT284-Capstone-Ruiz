@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'announcement_detail_screen.dart';
 import 'create_announcement_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
  
 class AnnouncementScreen extends StatefulWidget {
   const AnnouncementScreen({super.key});
@@ -17,6 +18,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
   final CollectionReference<Map<String, dynamic>> announcementsRef =
       FirebaseFirestore.instance.collection('announcements');
  
+  // CREATE ANNOUNCEMENT
   Future<void> _openCreateAnnouncement() async {
     final result = await Navigator.push<Map<String, String>>(
       context,
@@ -46,6 +48,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
     }
   }
  
+  // UPDATE ANNOUNCEMENT
   Future<void> _openEditAnnouncement(
     Announcement announcement,
   ) async {
@@ -87,23 +90,85 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
     }
   }
  
-  void _openAnnouncementDetails(Announcement announcement) {
-  Navigator.push(
-    context,
-    MaterialPageRoute(
+  // DELETE ANNOUNCEMENT
+  Future<void> _deleteAnnouncement(
+    Announcement announcement,
+  ) async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
       builder: (context) {
-        return AnnouncementDetailScreen(
-          announcement: announcement,
-          onEdit: () {
-            Navigator.pop(context);
-            _openEditAnnouncement(announcement);
-          },
+        return AlertDialog(
+          title: const Text('Delete Announcement?'),
+          content: const Text(
+            'Are you sure you want to delete this announcement? '
+            'This action cannot be undone.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context, false);
+              },
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context, true);
+              },
+              child: const Text(
+                'Delete',
+                style: TextStyle(color: Colors.red),
+              ),
+            ),
+          ],
         );
       },
-    ),
-  );
-}
+    );
  
+    if (shouldDelete != true || announcement.id == null) {
+      return;
+    }
+ 
+    try {
+      await announcementsRef.doc(announcement.id).delete();
+ 
+      if (!mounted) return;
+ 
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Announcement deleted successfully!'),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+ 
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to delete announcement: $error'),
+        ),
+      );
+    }
+  }
+ 
+  // OPEN ANNOUNCEMENT DETAILS
+  void _openAnnouncementDetails(Announcement announcement) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) {
+          return AnnouncementDetailScreen(
+            announcement: announcement,
+            onEdit: () {
+              Navigator.pop(context);
+              _openEditAnnouncement(announcement);
+            },
+            onDelete: () {
+              _deleteAnnouncement(announcement);
+            },
+          );
+        },
+      ),
+    );
+  }
  
   @override
   Widget build(BuildContext context) {
