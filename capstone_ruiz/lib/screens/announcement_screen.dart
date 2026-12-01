@@ -1,10 +1,14 @@
-import 'package:capstone_ruiz/widgets/announcement_card.dart';
-import 'package:capstone_ruiz/models/announcement.dart';
+ import 'dart:async';
+ 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+ 
+import '../models/announcement.dart';
+import '../widgets/announcement_card.dart';
+import '../services/notification_service.dart';
 import 'announcement_detail_screen.dart';
 import 'create_announcement_screen.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-
  
 class AnnouncementScreen extends StatefulWidget {
   const AnnouncementScreen({super.key});
@@ -17,6 +21,63 @@ class AnnouncementScreen extends StatefulWidget {
 class _AnnouncementScreenState extends State<AnnouncementScreen> {
   final CollectionReference<Map<String, dynamic>> announcementsRef =
       FirebaseFirestore.instance.collection('announcements');
+ 
+  late final StreamSubscription<
+      QuerySnapshot<Map<String, dynamic>>> _announcementSubscription;
+ 
+  bool _hasReceivedInitialSnapshot = false;
+ 
+  final Set<String> _locallyCreatedAnnouncementIds = {};
+ 
+  @override
+  void initState() {
+    super.initState();
+ 
+    _announcementSubscription = announcementsRef.snapshots().listen(
+      (snapshot) {
+        // Ignore announcements that already existed when the app opened.
+        if (!_hasReceivedInitialSnapshot) {
+          _hasReceivedInitialSnapshot = true;
+          return;
+        }
+ 
+        for (final change in snapshot.docChanges) {
+          if (change.type == DocumentChangeType.added) {
+            final documentId = change.doc.id;
+ 
+            // Don't notify the device that published the announcement.
+            if (_locallyCreatedAnnouncementIds.remove(documentId)) {
+              continue;
+            }
+ 
+            final data = change.doc.data();
+ 
+if (data == null) {
+  continue;
+}
+ 
+        if (!kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.android) {
+         NotificationService.showNotification(
+         title: data['title']?.toString() ?? 'Campus Bulletin',
+         body: data['content']?.toString() ??
+        'A new announcement is available.',
+            );
+           }
+          }
+        }
+      },
+      onError: (error) {
+        debugPrint('Announcement listener error: $error');
+      },
+    );
+  }
+ 
+  @override
+  void dispose() {
+    _announcementSubscription.cancel();
+    super.dispose();
+  }
  
   // CREATE ANNOUNCEMENT
   Future<void> _openCreateAnnouncement() async {
@@ -31,7 +92,12 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
  
     if (result != null) {
       try {
-        await announcementsRef.add({
+        final newAnnouncement = announcementsRef.doc();
+ 
+        // Mark this announcement as created by this device.
+        _locallyCreatedAnnouncementIds.add(newAnnouncement.id);
+ 
+        await newAnnouncement.set({
           'title': result['title'],
           'content': result['content'],
           'date': result['date'],
