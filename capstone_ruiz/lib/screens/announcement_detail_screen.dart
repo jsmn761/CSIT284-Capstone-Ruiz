@@ -1,11 +1,15 @@
-import 'package:capstone_ruiz/models/announcement.dart';
+ 
 import 'package:flutter/material.dart';
-
+import '../models/announcement.dart';
+ 
 class AnnouncementDetailScreen extends StatelessWidget {
   final Announcement announcement;
-
-  const AnnouncementDetailScreen({super.key, required this.announcement});
-
+ 
+  const AnnouncementDetailScreen({
+    super.key,
+    required this.announcement,
+  });
+ 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -14,35 +18,42 @@ class AnnouncementDetailScreen extends StatelessWidget {
         backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
       ),
-      body: const Padding(
-        padding: EdgeInsets.all(20),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Resumption of Classes',
-              style: TextStyle(
-                fontSize: 22,
+              announcement.title,
+              style: const TextStyle(
+                fontSize: 24,
                 fontWeight: FontWeight.bold,
               ),
             ),
-
-            SizedBox(height: 8),
-            Text(
-              'November 18, 2026',
-              style: TextStyle(
-                color: Colors.grey,
-                fontSize: 14,
-              ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const Icon(
+                  Icons.calendar_today,
+                  size: 16,
+                  color: Colors.grey,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  announcement.date,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey,
+                  ),
+                ),
+              ],
             ),
-
-            SizedBox(height: 20),
+            const SizedBox(height: 24),
             Text(
-              'Classes will resume on Thursday, November 19.'
-              ' Students are advised to check their class schedules for any updates.',
-              style: TextStyle(
+              announcement.content,
+              style: const TextStyle(
                 fontSize: 16,
-                height: 1.5,
+                height: 1.6,
               ),
             ),
           ],
@@ -51,3 +62,4 @@ class AnnouncementDetailScreen extends StatelessWidget {
     );
   }
 }
+ 
