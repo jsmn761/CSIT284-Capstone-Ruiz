@@ -1,13 +1,29 @@
-import 'package:capstone_ruiz/models/announcement.dart';
 import 'package:flutter/material.dart';
-
-class AnnouncementCard extends StatelessWidget{
-   final Announcement announcement;
-   final VoidCallback onTap;
-
-   const AnnouncementCard({super.key, required this.announcement, required this.onTap,});
-
-   @override
+import 'package:intl/intl.dart';
+ 
+import '../models/announcement.dart';
+ 
+class AnnouncementCard extends StatelessWidget {
+  final Announcement announcement;
+  final VoidCallback onTap;
+ 
+  const AnnouncementCard({
+    super.key,
+    required this.announcement,
+    required this.onTap,
+  });
+ 
+  String _formattedDate() {
+    if (announcement.createdAt != null) {
+      return DateFormat(
+        'MMM d, yyyy • h:mm a',
+      ).format(announcement.createdAt!);
+    }
+ 
+    return announcement.date;
+  }
+ 
+  @override
   Widget build(BuildContext context) {
     return Card(
       margin: const EdgeInsets.symmetric(
@@ -29,19 +45,15 @@ class AnnouncementCard extends StatelessWidget{
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(
-                height: 8
-              ),
+              const SizedBox(height: 8),
               Text(
-                announcement.date,
+                _formattedDate(),
                 style: TextStyle(
                   fontSize: 13,
                   color: Colors.grey.shade600,
                 ),
               ),
-              const SizedBox(
-                height: 12
-              ),
+              const SizedBox(height: 12),
               Text(
                 announcement.content,
                 maxLines: 2,
@@ -51,9 +63,7 @@ class AnnouncementCard extends StatelessWidget{
                   height: 1.4,
                 ),
               ),
-              const SizedBox(
-                height: 12
-              ),
+              const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
@@ -64,9 +74,7 @@ class AnnouncementCard extends StatelessWidget{
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(
-                    width: 4
-                  ),
+                  const SizedBox(width: 4),
                   Icon(
                     Icons.arrow_forward,
                     size: 16,
@@ -74,12 +82,11 @@ class AnnouncementCard extends StatelessWidget{
                   ),
                 ],
               ),
-
             ],
           ),
-          ),
+        ),
       ),
     );
-    
   }
 }
+ 

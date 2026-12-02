@@ -1,5 +1,6 @@
- 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+ 
 import '../models/announcement.dart';
  
 class AnnouncementDetailScreen extends StatelessWidget {
@@ -13,6 +14,16 @@ class AnnouncementDetailScreen extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
   });
+ 
+  String _formattedDate() {
+    if (announcement.createdAt != null) {
+      return DateFormat(
+        'MMM d, yyyy • h:mm a',
+      ).format(announcement.createdAt!);
+    }
+ 
+    return announcement.date;
+  }
  
   @override
   Widget build(BuildContext context) {
@@ -44,7 +55,7 @@ class AnnouncementDetailScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  announcement.date,
+                  _formattedDate(),
                   style: const TextStyle(
                     fontSize: 14,
                     color: Colors.grey,

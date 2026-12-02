@@ -1,4 +1,4 @@
- import 'dart:async';
+import 'dart:async';
  
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -35,7 +35,6 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
  
     _announcementSubscription = announcementsRef.snapshots().listen(
       (snapshot) {
-        // Ignore announcements that already existed when the app opened.
         if (!_hasReceivedInitialSnapshot) {
           _hasReceivedInitialSnapshot = true;
           return;
@@ -45,25 +44,24 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
           if (change.type == DocumentChangeType.added) {
             final documentId = change.doc.id;
  
-            // Don't notify the device that published the announcement.
             if (_locallyCreatedAnnouncementIds.remove(documentId)) {
               continue;
             }
  
             final data = change.doc.data();
  
-if (data == null) {
-  continue;
-}
+            if (data == null) {
+              continue;
+            }
  
-        if (!kIsWeb &&
-        defaultTargetPlatform == TargetPlatform.android) {
-         NotificationService.showNotification(
-         title: data['title']?.toString() ?? 'Campus Bulletin',
-         body: data['content']?.toString() ??
-        'A new announcement is available.',
-            );
-           }
+            if (!kIsWeb &&
+                defaultTargetPlatform == TargetPlatform.android) {
+              NotificationService.showNotification(
+                title: data['title']?.toString() ?? 'Campus Bulletin',
+                body: data['content']?.toString() ??
+                    'A new announcement is available.',
+              );
+            }
           }
         }
       },
@@ -79,42 +77,48 @@ if (data == null) {
     super.dispose();
   }
  
-  // CREATE ANNOUNCEMENT
+  
   Future<void> _openCreateAnnouncement() async {
-    final result = await Navigator.push<Map<String, String>>(
-      context,
-      MaterialPageRoute(
-        builder: (context) {
-          return const CreateAnnouncementScreen();
-        },
-      ),
-    );
+  final result = await Navigator.push<Map<String, String>>(
+    context,
+    MaterialPageRoute(
+      builder: (context) {
+        return const CreateAnnouncementScreen();
+      },
+    ),
+  );
  
-    if (result != null) {
-      try {
-        final newAnnouncement = announcementsRef.doc();
+  if (result != null) {
+    DocumentReference<Map<String, dynamic>>? newAnnouncement;
  
-        // Mark this announcement as created by this device.
-        _locallyCreatedAnnouncementIds.add(newAnnouncement.id);
+    try {
+      newAnnouncement = announcementsRef.doc();
  
-        await newAnnouncement.set({
-          'title': result['title'],
-          'content': result['content'],
-          'date': result['date'],
-        });
-      } catch (error) {
-        if (!mounted) return;
+      _locallyCreatedAnnouncementIds.add(newAnnouncement.id);
  
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to publish announcement: $error'),
-          ),
-        );
+      await newAnnouncement.set({
+        'title': result['title'],
+        'content': result['content'],
+        'date': result['date'],
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    } catch (error) {
+      if (newAnnouncement != null) {
+        _locallyCreatedAnnouncementIds.remove(newAnnouncement.id);
       }
+ 
+      if (!mounted) return;
+ 
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to publish announcement: $error'),
+        ),
+      );
     }
   }
+}
  
-  // UPDATE ANNOUNCEMENT
+ 
   Future<void> _openEditAnnouncement(
     Announcement announcement,
   ) async {
@@ -156,7 +160,7 @@ if (data == null) {
     }
   }
  
-  // DELETE ANNOUNCEMENT
+  
   Future<void> _deleteAnnouncement(
     Announcement announcement,
   ) async {
@@ -215,7 +219,7 @@ if (data == null) {
     }
   }
  
-  // OPEN ANNOUNCEMENT DETAILS
+ 
   void _openAnnouncementDetails(Announcement announcement) {
     Navigator.push(
       context,
@@ -245,7 +249,9 @@ if (data == null) {
         foregroundColor: Colors.white,
       ),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-        stream: announcementsRef.snapshots(),
+        stream: announcementsRef
+            .orderBy('createdAt', descending: true)
+            .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return const Center(
@@ -271,12 +277,16 @@ if (data == null) {
  
           final announcements = documents.map((document) {
             final data = document.data();
+            final timestamp = data['createdAt'];
  
             return Announcement(
               id: document.id,
-              title: data['title'] ?? '',
-              date: data['date'] ?? '',
-              content: data['content'] ?? '',
+              title: data['title']?.toString() ?? '',
+              date: data['date']?.toString() ?? '',
+              content: data['content']?.toString() ?? '',
+              createdAt: timestamp is Timestamp
+                  ? timestamp.toDate()
+                  : null,
             );
           }).toList();
  
