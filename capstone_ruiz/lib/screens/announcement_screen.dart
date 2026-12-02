@@ -102,6 +102,32 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
         'date': result['date'],
         'createdAt': FieldValue.serverTimestamp(),
       });
+ 
+      if (!mounted) return;
+ 
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Row(
+            children: [
+              Icon(
+                Icons.check_circle_outline, color: Color(0xFF4D8061),
+              ),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                'Announcement published successfully!',
+                style: TextStyle(
+                  color: Color(0xFF333333),
+                ),
+              ),
+              ),
+            ],
+          ),
+          backgroundColor: const Color(0xFFF5F3EF),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+
     } catch (error) {
       if (newAnnouncement != null) {
         _locallyCreatedAnnouncementIds.remove(newAnnouncement.id);
@@ -117,6 +143,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
     }
   }
 }
+ 
  
  
   Future<void> _openEditAnnouncement(
@@ -161,63 +188,83 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
   }
  
   
-  Future<void> _deleteAnnouncement(
-    Announcement announcement,
-  ) async {
-    final shouldDelete = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Delete Announcement?'),
-          content: const Text(
-            'Are you sure you want to delete this announcement? '
-            'This action cannot be undone.',
+  Future<bool> _deleteAnnouncement(
+  Announcement announcement,
+) async {
+  final shouldDelete = await showDialog<bool>(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: const Text('Delete Announcement?'),
+        content: const Text(
+          'Are you sure you want to delete this announcement? '
+          'This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context, false);
+            },
+            child: const Text('Cancel'),
           ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context, false);
-              },
-              child: const Text('Cancel'),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context, true);
+            },
+            child: const Text(
+              'Delete',
+              style: TextStyle(color: Colors.red),
             ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context, true);
-              },
-              child: const Text(
-                'Delete',
-                style: TextStyle(color: Colors.red),
+          ),
+        ],
+      );
+    },
+  );
+ 
+  if (shouldDelete != true || announcement.id == null) {
+    return false;
+  }
+ 
+  try {
+    await announcementsRef.doc(announcement.id).delete();
+ 
+    if (!mounted) return false;
+ 
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Row(
+          children: [
+            Icon(
+              Icons.check_circle_outline,
+              color: Color(0xFF4D8061),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Announcement deleted successfully!',
+                style: TextStyle(color: Color(0xFF333333)),
               ),
             ),
           ],
-        );
-      },
+        ),
+        backgroundColor: Color(0xFFF5F3EF),
+        behavior: SnackBarBehavior.floating,
+      ),
     );
  
-    if (shouldDelete != true || announcement.id == null) {
-      return;
-    }
+    return true;
+  } catch (error) {
+    if (!mounted) return false;
  
-    try {
-      await announcementsRef.doc(announcement.id).delete();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Failed to delete announcement: $error'),
+      ),
+    );
  
-      if (!mounted) return;
- 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Announcement deleted successfully!'),
-        ),
-      );
-    } catch (error) {
-      if (!mounted) return;
- 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Failed to delete announcement: $error'),
-        ),
-      );
-    }
+    return false;
   }
+}
  
  
   void _openAnnouncementDetails(Announcement announcement) {
@@ -231,8 +278,12 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
               Navigator.pop(context);
               _openEditAnnouncement(announcement);
             },
-            onDelete: () {
-              _deleteAnnouncement(announcement);
+            onDelete: () async {
+              final deleted = await _deleteAnnouncement(announcement);
+ 
+             if (deleted && mounted) {
+             Navigator.pop(context);
+              }
             },
           );
         },
