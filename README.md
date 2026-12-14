@@ -6,14 +6,20 @@ Campus Bulletin is a Flutter-based application designed to provide a centralized
 The application uses Firebase Cloud Firestore to store and manage announcement data.
 
 ## Project Objectives:
--To provide a centralized platform for managing campus announcements.
--To allow the administrator to create, view, update, and delete announcements.
--To store announcement information using Firebase Cloud Firestore.
+-To provide a centralized platform for managing campus announcements.  
+
+-To allow the administrator to create, view, update, and delete announcements.  
+
+-To store announcement information using Firebase Cloud Firestore.  
+
 
 ## Developer Information:
-Student Name: Jasmine Ruiz
-Course: BSIT
-Section: G02
+Student Name: Jasmine Ruiz  
+
+Course: BSIT  
+
+Section: G02  
+
 
 ## Features:
 -Announcement Management: Create, view, update, and delete campus announcements.
@@ -93,5 +99,5 @@ Make sure the following are installed:
 -Improve announcement filtering and categorization.
 -Add user authentication and role-based access if required in future versions.
 
-#### ampus Bulletin
+#### Campus Bulletin
 *Developed as part of the CSIT284 Platform-based Development (Mobile) Application Capstone Project.*
